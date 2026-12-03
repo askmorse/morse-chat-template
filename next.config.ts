@@ -5,6 +5,9 @@ import type { NextConfig } from 'next';
 process.env.NEXT_TELEMETRY_DISABLED = '1';
 
 const nextConfig: NextConfig = {
+  // The Docker image builds with NEXT_OUTPUT=standalone (a self-contained
+  // server.js). Vercel and `npm start` keep the default output.
+  output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
   poweredByHeader: false,
   async headers() {
     return [
