@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://schema.zeabur.app/template.json
+apiVersion: zeabur.com/v1
+kind: Template
+metadata:
+    name: Morse Chat
+spec:
+    description: A private, uncensored AI chat app on your own Morse API key.
+    icon: https://raw.githubusercontent.com/askmorse/morse-chat-template/main/app/icon.svg
+    coverImage: https://raw.githubusercontent.com/askmorse/morse-chat-template/main/docs/screenshot.jpg
+    tags:
+        - AI
+        - Chat
+    variables:
+        - key: PUBLIC_DOMAIN
+          type: DOMAIN
+          name: Domain
+          description: The domain your chat app will live on.
+        - key: MORSE_API_KEY
+          type: STRING
+          name: Morse API key
+          description: Your Morse API key from console.trymorse.ai. It stays on the server; the browser never sees it.
+    readme: |-
+        # Morse Chat
+
+        A private, uncensored AI chat app you deploy in one click, on your own [Morse](https://trymorse.ai/inference?src=gh-zeabur) API key.
+
+        - **Uncensored by default.** The model picker is filled from Morse's live model list on every visit, uncensored models first. New models show up on their own.
+        - **Your key stays on the server.** One server route holds `MORSE_API_KEY` and streams the answer back. The browser only talks to your app.
+        - **Your chats stay in your browser.** History lives in `localStorage`. The server stores nothing and logs nothing.
+        - **No analytics, no telemetry.**
+
+        ## Deploy
+
+        1. Get an API key at [trymorse.ai/inference](https://trymorse.ai/inference?src=gh-zeabur).
+        2. Deploy this template, paste the key as `MORSE_API_KEY` and pick a domain.
+        3. Open your domain and sign in with any username and the `APP_PASSWORD` shown under the service's Instructions.
+
+        ## Settings
+
+        Change these under the service's Variables:
+
+        | Variable | What it does |
+        | --- | --- |
+        | `APP_PASSWORD` | Asked before anyone can use the app (any username). Generated at deploy time. Clear it and anyone with the URL can chat on your key. |
+        | `MORSE_DEFAULT_MODEL` | The model a new chat starts on. Default: the first uncensored model the API lists. |
+        | `MORSE_SYSTEM_PROMPT` | A system prompt added to every chat. |
+
+        ## What uncensored models are for
+
+        - **Cybersecurity.** Test, monitor, and defend your systems without safety filters blocking real security work.
+        - **Agent security.** Stress-test your AI agents to identify prompt injection, jailbreak, and tool misuse vulnerabilities.
+        - **AI & ML research.** Push past the frontier of AI and ML research with models that work with you, not against you.
+        - **Training data.** Build training sets, eval suites, and classifiers for sensitive data that other models refuse to write.
+
+        Source: [github.com/askmorse/morse-chat-template](https://github.com/askmorse/morse-chat-template) (MIT).
+    services:
+        - name: Morse Chat
+          icon: https://raw.githubusercontent.com/askmorse/morse-chat-template/main/app/icon.svg
+          template: PREBUILT
+          domainKey: PUBLIC_DOMAIN
+          spec:
+            source:
+                image: ghcr.io/askmorse/morse-chat-template:0.1.0
+            ports:
+                - id: web
+                  port: 3000
+                  type: HTTP
+            healthCheck:
+                type: HTTP
+                port: web
+                http:
+                    path: /icon.svg
+            env:
+                MORSE_API_KEY:
+                    default: ${MORSE_API_KEY}
+                APP_PASSWORD:
+                    default: ${PASSWORD}
+                PORT:
+                    default: "3000"
+                MORSE_DEFAULT_MODEL:
+                    default: ""
+                MORSE_SYSTEM_PROMPT:
+                    default: ""
+            instructions:
+                - title: App URL
+                  content: https://${PUBLIC_DOMAIN}
+                - title: App password (any username)
+                  content: ${APP_PASSWORD}
